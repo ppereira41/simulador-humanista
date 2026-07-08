@@ -1,0 +1,1070 @@
+index.html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Psicología Humanista v2 - UNPHU</title>
+    <style>
+        :root {
+            --primary-color: #429440; /* Verde UNPHU */
+            --primary-dark: #357a33;
+            --secondary-color: #f4f4f4;
+            --text-color: #333;
+            --white: #ffffff;
+            --border-color: #ddd;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+            background-color: #f9f9f9;
+        }
+
+        /* --- MODAL DE BIENVENIDA --- */
+        #welcome-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .modal-logo {
+            max-width: 180px;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-content h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        .btn-add {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+
+        .btn-add:hover {
+            background: var(--primary-dark);
+        }
+
+        #student-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 2rem;
+            min-height: 40px;
+            justify-content: center;
+        }
+
+        .student-tag {
+            background: #e8f5e9;
+            color: var(--primary-dark);
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            border: 1px solid var(--primary-color);
+        }
+
+        .remove-student {
+            cursor: pointer;
+            font-weight: bold;
+            color: #d32f2f;
+        }
+
+        .btn-start {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .btn-start.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* --- CONTENIDO PRINCIPAL --- */
+        #main-content {
+            display: none;
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border-top: 5px solid var(--primary-color);
+        }
+
+        .header-logo {
+            max-width: 150px;
+            margin-bottom: 1rem;
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .meta-info {
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            color: #666;
+            border-top: 1px solid #eee;
+            padding-top: 1rem;
+        }
+
+        /* --- INDICADOR DE PROGRESO --- */
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #ddd;
+            z-index: 1;
+            transform: translateY(-50%);
+        }
+
+        .step {
+            width: 40px;
+            height: 40px;
+            background: #fff;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+            font-weight: bold;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .step.active {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: #e8f5e9;
+        }
+
+        .step.completed {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .step-label {
+            position: absolute;
+            top: 45px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            color: #666;
+        }
+
+        /* --- SECCIONES --- */
+        section {
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2.5rem;
+        }
+
+        section h2 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- SELECTOR DE CASOS --- */
+        .cases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .case-card {
+            border: 2px solid #eee;
+            padding: 1.2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .case-card:hover {
+            border-color: var(--primary-color);
+            background: #fdfdfd;
+        }
+
+        .case-card.selected {
+            border-color: var(--primary-color);
+            background: #e8f5e9;
+            box-shadow: 0 0 10px rgba(66, 148, 64, 0.2);
+        }
+
+        .case-card h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-dark);
+        }
+
+        /* --- DETALLE DEL CASO --- */
+        #case-detail-view {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .case-details {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+
+        .case-sidebar {
+            background: #f8fcf8;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .case-sidebar p {
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+        }
+
+        .case-sidebar strong {
+            color: var(--primary-dark);
+        }
+
+        /* --- SELECTOR DE TÉCNICAS --- */
+        .techniques-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .technique-card {
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .technique-card:hover {
+            border-color: #ccc;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .technique-card.selected {
+            border-color: var(--primary-color);
+            background-color: #f1f8f1;
+        }
+
+        .technique-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.8rem;
+            color: var(--primary-dark);
+        }
+
+        .technique-card p {
+            font-size: 0.85rem;
+            color: #666;
+            flex-grow: 1;
+        }
+
+        .checkbox-custom {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .technique-card.selected .checkbox-custom {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .technique-card.selected .checkbox-custom::after {
+            content: '✓';
+            color: white;
+            font-size: 14px;
+        }
+
+        .btn-analyze {
+            display: block;
+            width: 100%;
+            max-width: 300px;
+            margin: 2rem auto 0;
+            padding: 15px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 10px rgba(66, 148, 64, 0.3);
+        }
+
+        .btn-analyze:hover {
+            background: var(--primary-dark);
+            transform: scale(1.02);
+        }
+
+        /* --- ANÁLISIS DINÁMICO --- */
+        #analysis-container {
+            display: none;
+        }
+
+        .analysis-item {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            background: #fff;
+            border: 1px solid #eee;
+        }
+
+        .analysis-item h3 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .analysis-block h4 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 0.5rem;
+        }
+
+        .conclusion-box {
+            background: #e8f5e9;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+            border-left: 6px solid var(--primary-color);
+        }
+
+        /* --- RECURSOS --- */
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .resource-card {
+            text-decoration: none;
+            color: inherit;
+            border: 1px solid #eee;
+            padding: 1.5rem;
+            border-radius: 10px;
+            transition: var(--transition);
+            background: #fff;
+        }
+
+        .resource-card:hover {
+            border-color: var(--primary-color);
+            background: #fdfdfd;
+            box-shadow: var(--shadow);
+        }
+
+        .resource-card h3 {
+            font-size: 1rem;
+            color: var(--primary-color);
+            margin-bottom: 0.8rem;
+        }
+
+        .resource-card p {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* --- EXPORTACIÓN --- */
+        .export-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .btn-export {
+            padding: 12px 24px;
+            border: 2px solid var(--primary-color);
+            background: transparent;
+            color: var(--primary-color);
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-export:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-export.primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-reset {
+            margin-top: 2rem;
+            background: #f5f5f5;
+            color: #666;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        /* --- TOOLTIP --- */
+        [data-tooltip] {
+            position: relative;
+        }
+
+        [data-tooltip]::before {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 12px;
+            background: #333;
+            color: white;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            white-space: normal;
+            width: 200px;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 100;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        [data-tooltip]:hover::before {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .case-details, .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+            .progress-bar {
+                display: none;
+            }
+        }
+
+        /* --- PRINT STYLES --- */
+        @media print {
+            body { background: white; }
+            .no-print, #welcome-modal, .btn-analyze, .export-panel, .btn-reset, .checkbox-custom, .resources-grid, .progress-bar, #case-selector-section {
+                display: none !important;
+            }
+            section {
+                box-shadow: none;
+                border: 1px solid #eee;
+                margin-bottom: 1rem;
+                padding: 1.5rem;
+            }
+            #main-content {
+                display: block !important;
+                margin: 0;
+                width: 100%;
+                max-width: none;
+            }
+            #analysis-container {
+                display: block !important;
+            }
+            .technique-card {
+                display: none;
+            }
+            .technique-card.selected {
+                display: block;
+                border: 1px solid #ddd;
+                margin-bottom: 0.5rem;
+            }
+            .conclusion-box {
+                background: #f9f9f9 !important;
+                border-left: 4px solid #429440 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MODAL DE BIENVENIDA -->
+    <div id="welcome-modal">
+        <div class="modal-content">
+            <img src="https://virtual.unphu.edu.do/pluginfile.php/1/core_admin/logo/0x200/1781958216/Logo-Unphu-alta-resolucion.jpg" alt="Logo UNPHU" class="modal-logo">
+            <h2>Simulador de Psicología Humanista</h2>
+            <p style="margin-bottom: 1.5rem; color: #666;">Ingrese los nombres de los estudiantes participantes:</p>
+            
+            <div class="input-group">
+                <input type="text" id="student-input" placeholder="Nombre del estudiante..." autocomplete="off">
+                <button class="btn-add" id="add-student-btn">Añadir</button>
+            </div>
+
+            <div id="student-list"></div>
+
+            <button class="btn-start" id="start-btn">Iniciar Simulador</button>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div id="main-content">
+        <header>
+            <img src="https://virtual.unphu.edu.do/pluginfile.php/1/core_admin/logo/0x200/1781958216/Logo-Unphu-alta-resolucion.jpg" alt="Logo UNPHU" class="header-logo">
+            <h1>Simulador de Intervención Humanista</h1>
+            <p><strong>Asignatura:</strong> Psicología (Teoría Humanista)</p>
+            <div class="meta-info">
+                <p><strong>Especialistas:</strong> <span id="display-students"></span></p>
+                <p><strong>Fecha:</strong> <span id="display-date"></span></p>
+            </div>
+        </header>
+
+        <!-- Indicador de Progreso -->
+        <div class="progress-bar">
+            <div class="step completed" id="step-1">1 <span class="step-label">Registro</span></div>
+            <div class="step active" id="step-2">2 <span class="step-label">Caso Clínico</span></div>
+            <div class="step" id="step-3">3 <span class="step-label">Técnicas</span></div>
+            <div class="step" id="step-4">4 <span class="step-label">Análisis</span></div>
+            <div class="step" id="step-5">5 <span class="step-label">Exportar</span></div>
+        </div>
+
+        <!-- SECCIÓN 2: SELECCIÓN DE CASO -->
+        <section id="case-selector-section">
+            <h2><span>📁</span> Banco de Casos Clínicos</h2>
+            <p style="margin-bottom: 1.5rem; color: #666;">Seleccione un caso clínico para iniciar la intervención:</p>
+            <div class="cases-grid" id="cases-grid">
+                <!-- Casos dinámicos -->
+            </div>
+        </section>
+
+        <!-- VISTA DETALLE DEL CASO -->
+        <section id="case-detail-view">
+            <h2 id="case-title"><span>📋</span> Detalle del Caso</h2>
+            <div class="case-details">
+                <div class="case-sidebar" id="case-sidebar-content">
+                    <!-- Sidebar dinámico -->
+                </div>
+                <div class="case-body" id="case-body-content">
+                    <!-- Body dinámico -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: SELECTOR DE TÉCNICAS -->
+        <section id="techniques-section" style="display: none;">
+            <h2><span>🛠️</span> Selección de Técnicas Humanistas</h2>
+            <p style="margin-bottom: 1.5rem; color: #666;">Seleccione las técnicas que considera apropiadas para este caso específico:</p>
+            <div class="techniques-grid" id="techniques-grid">
+                <!-- Las técnicas se cargarán dinámicamente -->
+            </div>
+            <button class="btn-analyze" id="analyze-btn">Analizar Selección</button>
+        </section>
+
+        <!-- SECCIÓN 4: ANÁLISIS DINÁMICO -->
+        <section id="analysis-container">
+            <h2><span>🧠</span> Análisis del Plan de Intervención</h2>
+            <div id="analysis-results">
+                <!-- El análisis se generará aquí -->
+            </div>
+            <div class="conclusion-box" id="general-conclusion">
+                <!-- Conclusión general -->
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5: RECURSOS -->
+        <section class="no-print">
+            <h2><span>📚</span> Recursos de Apoyo para el Especialista</h2>
+            <div class="resources-grid">
+                <a href="https://www.psicologia-online.com/psicologia-humanista-que-es-principios-y-objeto-de-estudio-4395.html" target="_blank" class="resource-card">
+                    <h3>Psicología Humanista: Qué es y Principios</h3>
+                    <p>Explora los fundamentos teóricos, el objeto de estudio y los pilares que sostienen el enfoque humanista en la psicología moderna.</p>
+                </a>
+                <a href="https://www.psicologiamotivacional.com/psicologia-humanista/" target="_blank" class="resource-card">
+                    <h3>Historia, Terapias y Fortalezas</h3>
+                    <p>Un recorrido por la evolución histórica del movimiento humanista, sus principales terapias y una revisión crítica de sus aportes.</p>
+                </a>
+                <a href="https://www.psicologiaymente.com/psicologia/psicologia-humanista" target="_blank" class="resource-card">
+                    <h3>Autores y Ejemplos Aplicados</h3>
+                    <p>Conoce a los autores clave como Rogers y Maslow a través de ejemplos prácticos y aplicaciones reales en el ámbito clínico.</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 6: EXPORTACIÓN -->
+        <section class="no-print" id="export-section">
+            <h2><span>💾</span> Exportar Evidencia de Trabajo</h2>
+            <div class="export-panel">
+                <button class="btn-export primary" id="export-pdf">
+                    <span>📄</span> Generar Evidencia en PDF
+                </button>
+                <button class="btn-export" id="export-txt">
+                    <span>📝</span> Exportar como TXT
+                </button>
+                <button class="btn-export" id="export-json">
+                    <span>⚙️</span> Exportar como JSON
+                </button>
+                <button class="btn-export" id="copy-clipboard">
+                    <span>📋</span> Copiar al Portapapeles
+                </button>
+            </div>
+            <div style="text-align: center;">
+                <button class="btn-reset" id="reset-btn">Reiniciar Simulación</button>
+            </div>
+        </section>
+
+        <footer style="text-align: center; color: #999; font-size: 0.8rem; margin-top: 2rem;" class="no-print">
+            &copy; 2024 Universidad Nacional Pedro Henríquez Ureña (UNPHU) - Facultad de Humanidades y Educación
+        </footer>
+    </div>
+
+    <script>
+        // --- DATOS DE CASOS ---
+        const casesData = [
+            {
+                id: 1,
+                title: "El Eco del Deber",
+                patient: "Ana María Rodríguez",
+                age: 32,
+                job: "Abogada corporativa",
+                motive: "Insatisfacción y vacío existencial.",
+                description: "Ana María siente que actúa un papel. Existe una marcada discrepancia entre su Yo Real y su Yo Ideal debido a expectativas familiares de éxito.",
+                focus: "Discrepancia del Yo y Tendencia Actualizante."
+            },
+            {
+                id: 2,
+                title: "El Peso de la Máscara",
+                patient: "Carlos Eduardo",
+                age: 45,
+                job: "Ejecutivo de Ventas",
+                motive: "Depresión y soledad profunda.",
+                description: "Carlos ha construido una fachada de 'hombre perfecto' para complacer a su entorno. No sabe quién es él realmente fuera de su rol profesional.",
+                focus: "Incongruencia y Falta de Autenticidad."
+            },
+            {
+                id: 3,
+                title: "La Brújula Perdida",
+                patient: "Sofía",
+                age: 22,
+                job: "Estudiante Universitaria",
+                motive: "Aburrimiento crónico y falta de dirección.",
+                description: "Sofía no encuentra motivación en su carrera. Siente que nada tiene sentido y que solo sigue el camino que otros trazaron para ella.",
+                focus: "Vacío Existencial y Logoterapia."
+            },
+            {
+                id: 4,
+                title: "El Espejo Roto",
+                patient: "Roberto",
+                age: 58,
+                job: "Jubilado reciente",
+                motive: "Sentimiento de inutilidad.",
+                description: "Su identidad estaba ligada a su productividad. Ahora se siente despreciado y busca aprobación externa para sentir que todavía vale algo.",
+                focus: "Valoración Condicional y Auto-valía."
+            }
+        ];
+
+        // --- DATOS DE TÉCNICAS ---
+        const techniquesData = [
+            {
+                id: 'escucha',
+                name: 'Escucha Activa y Reflejo',
+                desc: 'Reformular pensamientos y sentimientos para que el cliente se sienta comprendido.',
+                tooltip: 'Fundamental para validar la experiencia interna del paciente.',
+                justification: 'Permite que el paciente se sienta escuchado sin juicio, facilitando la exploración de su Yo Real.',
+                value: 'Fomenta la autoexploración y clarifica pensamientos fragmentados.',
+                limitations: 'Requiere una genuina empatía para no parecer artificial.'
+            },
+            {
+                id: 'aceptacion',
+                name: 'Aceptación Positiva Incondicional',
+                desc: 'Valoración total del cliente sin juicios ni condiciones externas.',
+                tooltip: 'Crea un ambiente de seguridad psicológica absoluta.',
+                justification: 'Ofrece un espacio donde el paciente puede ser él mismo sin temor al rechazo, sanando la valoración condicional.',
+                value: 'Promueve la autoaceptación y disminuye la autocrítica.',
+                limitations: 'No debe confundirse con la aprobación de conductas dañinas.'
+            },
+            {
+                id: 'congruencia',
+                name: 'Congruencia del Terapeuta',
+                desc: 'Autenticidad y transparencia del terapeuta en la relación clínica.',
+                tooltip: 'Modelar la honestidad personal para el paciente.',
+                justification: 'Muestra al paciente que es posible ser genuino y vulnerable, animándolo a buscar su propia autenticidad.',
+                value: 'Construye confianza y modela la salud psicológica.',
+                limitations: 'Debe manejarse con profesionalismo para no desviar el foco del cliente.'
+            },
+            {
+                id: 'aquiyahora',
+                name: 'Enfoque en el Aquí y Ahora',
+                desc: 'Centrarse en la experiencia presente y sensaciones actuales.',
+                tooltip: 'Ayuda a reconectar con las necesidades inmediatas ignoradas.',
+                justification: 'Saca al paciente de sus preocupaciones pasadas o futuras, conectándolo con su vivencia organísmica actual.',
+                value: 'Aumenta la conciencia de sí mismo y rompe patrones de evitación.',
+                limitations: 'Puede ser intenso para personas con alta ansiedad.'
+            },
+            {
+                id: 'socratico',
+                name: 'Diálogo Socrático / Mayéutica',
+                desc: 'Preguntas reflexivas para descubrir verdades y valores internos.',
+                tooltip: 'Herramienta para cuestionar mandatos externos.',
+                justification: 'Guía al paciente a cuestionar creencias impuestas y a descubrir sus propios valores auténticos.',
+                value: 'Fomenta la autonomía y el autodescubrimiento.',
+                limitations: 'Debe aplicarse con suavidad para no sonar inquisitivo.'
+            },
+            {
+                id: 'silla',
+                name: 'Técnica de la Silla Vacía (Gestalt)',
+                desc: 'Diálogo proyectivo con partes internas o figuras significativas.',
+                tooltip: 'Ideal para resolver conflictos internos o asuntos inconclusos.',
+                justification: 'Permite externalizar y dialogar con partes en conflicto (ej. Yo Real vs Yo Ideal) o figuras de autoridad.',
+                value: 'Facilita la integración de polaridades y la expresión emocional.',
+                limitations: 'Requiere un fuerte vínculo terapéutico y estabilidad emocional.'
+            },
+            {
+                id: 'maslow',
+                name: 'Jerarquía de Maslow Aplicada',
+                desc: 'Identificar necesidades insatisfechas y priorizar la autorrealización.',
+                tooltip: 'Entender las carencias motivacionales del paciente.',
+                justification: 'Ayuda a identificar qué niveles de necesidades están bloqueados y cómo esto impide la autorrealización.',
+                value: 'Proporciona un marco motivacional claro para la intervención.',
+                limitations: 'No es una jerarquía rígida; las necesidades varían.'
+            },
+            {
+                id: 'logoterapia',
+                name: 'Logoterapia (Viktor Frankl)',
+                desc: 'Búsqueda de sentido y propósito vital ante el vacío existencial.',
+                tooltip: 'Especialmente útil para casos de falta de propósito.',
+                justification: 'Ayuda al paciente a encontrar un significado trascendente a su vida más allá de las circunstancias.',
+                value: 'Desarrolla resiliencia y responsabilidad personal.',
+                limitations: 'Puede ser muy filosófica para algunos pacientes.'
+            }
+        ];
+
+        // --- ESTADO DE LA APLICACIÓN ---
+        let students = [];
+        let selectedCase = null;
+        let selectedTechniques = new Set();
+
+        // --- ELEMENTOS DEL DOM ---
+        const welcomeModal = document.getElementById('welcome-modal');
+        const studentInput = document.getElementById('student-input');
+        const addStudentBtn = document.getElementById('add-student-btn');
+        const studentList = document.getElementById('student-list');
+        const startBtn = document.getElementById('start-btn');
+        const mainContent = document.getElementById('main-content');
+        const displayStudents = document.getElementById('display-students');
+        const displayDate = document.getElementById('display-date');
+        const casesGrid = document.getElementById('cases-grid');
+        const caseDetailView = document.getElementById('case-detail-view');
+        const techniquesSection = document.getElementById('techniques-section');
+        const techniquesGrid = document.getElementById('techniques-grid');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const analysisContainer = document.getElementById('analysis-container');
+        const analysisResults = document.getElementById('analysis-results');
+        const generalConclusion = document.getElementById('general-conclusion');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // --- GESTIÓN DE ESTUDIANTES ---
+        function updateStudentList() {
+            studentList.innerHTML = '';
+            students.forEach((name, index) => {
+                const tag = document.createElement('div');
+                tag.className = 'student-tag';
+                tag.innerHTML = `${name} <span class="remove-student" onclick="removeStudent(${index})">&times;</span>`;
+                studentList.appendChild(tag);
+            });
+            startBtn.classList.toggle('active', students.length > 0);
+        }
+
+        function addStudent() {
+            const name = studentInput.value.trim();
+            if (name) { students.push(name); studentInput.value = ''; updateStudentList(); }
+        }
+
+        function removeStudent(index) { students.splice(index, 1); updateStudentList(); }
+
+        // --- INICIO ---
+        function startSimulator() {
+            welcomeModal.style.display = 'none';
+            mainContent.style.display = 'block';
+            displayStudents.textContent = students.join(', ');
+            displayDate.textContent = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+            renderCases();
+        }
+
+        // --- RENDERIZADO DE CASOS ---
+        function renderCases() {
+            casesGrid.innerHTML = '';
+            casesData.forEach(c => {
+                const card = document.createElement('div');
+                card.className = `case-card ${selectedCase?.id === c.id ? 'selected' : ''}`;
+                card.innerHTML = `<h3>${c.title}</h3><p style="font-size:0.8rem; color:#888;">${c.patient}</p>`;
+                card.onclick = () => selectCase(c);
+                casesGrid.appendChild(card);
+            });
+        }
+
+        function selectCase(c) {
+            selectedCase = c;
+            renderCases();
+            
+            // Actualizar vista detalle
+            document.getElementById('case-title').innerHTML = `<span>📋</span> Caso: "${c.title}"`;
+            document.getElementById('case-sidebar-content').innerHTML = `
+                <p><strong>Paciente:</strong> ${c.patient}</p>
+                <p><strong>Edad:</strong> ${c.age} años</p>
+                <p><strong>Profesión:</strong> ${c.job}</p>
+                <p><strong>Motivo:</strong> ${c.motive}</p>
+            `;
+            document.getElementById('case-body-content').innerHTML = `
+                <p style="margin-bottom: 1rem;">${c.description}</p>
+                <p><strong>Enfoque Clínico:</strong> ${c.focus}</p>
+            `;
+            
+            caseDetailView.style.display = 'block';
+            techniquesSection.style.display = 'block';
+            renderTechniques();
+            
+            document.getElementById('step-2').classList.add('completed');
+            document.getElementById('step-2').classList.remove('active');
+            document.getElementById('step-3').classList.add('active');
+            
+            caseDetailView.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // --- RENDERIZADO DE TÉCNICAS ---
+        function renderTechniques() {
+            techniquesGrid.innerHTML = '';
+            techniquesData.forEach(tech => {
+                const card = document.createElement('div');
+                card.className = `technique-card ${selectedTechniques.has(tech.id) ? 'selected' : ''}`;
+                card.setAttribute('data-tooltip', tech.tooltip);
+                card.innerHTML = `<div class="checkbox-custom"></div><h3>${tech.name}</h3><p>${tech.desc}</p>`;
+                card.onclick = () => toggleTechnique(tech.id, card);
+                techniquesGrid.appendChild(card);
+            });
+        }
+
+        function toggleTechnique(id, element) {
+            if (selectedTechniques.has(id)) {
+                selectedTechniques.delete(id);
+                element.classList.remove('selected');
+            } else {
+                selectedTechniques.add(id);
+                element.classList.add('selected');
+            }
+            updateProgress();
+        }
+
+        // --- ANÁLISIS ---
+        function analyzeSelection() {
+            if (selectedTechniques.size === 0) {
+                alert('Seleccione al menos una técnica.');
+                return;
+            }
+
+            analysisResults.innerHTML = '';
+            selectedTechniques.forEach(id => {
+                const tech = techniquesData.find(t => t.id === id);
+                const item = document.createElement('div');
+                item.className = 'analysis-item';
+                item.innerHTML = `
+                    <h3>${tech.name}</h3>
+                    <div class="analysis-grid">
+                        <div class="analysis-block"><h4>Justificación para ${selectedCase.patient}</h4><p>${tech.justification}</p></div>
+                        <div class="analysis-block"><h4>Valor Terapéutico</h4><p>${tech.value}</p></div>
+                    </div>
+                    <p style="margin-top:1rem; font-size:0.8rem; color:#888;"><strong>Nota:</strong> ${tech.limitations}</p>
+                `;
+                analysisResults.appendChild(item);
+            });
+
+            generalConclusion.innerHTML = `
+                <h3>Conclusión: Tendencia Actualizante en el Caso "${selectedCase.title}"</h3>
+                <p>La intervención con ${selectedCase.patient} se centra en liberar su potencial inherente. Al aplicar estas técnicas, buscamos que el paciente transite desde la ${selectedCase.focus.toLowerCase()} hacia una mayor congruencia y autorrealización, facilitando que su tendencia actualizante natural tome el mando de su vida.</p>
+            `;
+
+            analysisContainer.style.display = 'block';
+            updateProgress();
+            analysisContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateProgress() {
+            const step3 = document.getElementById('step-3');
+            const step4 = document.getElementById('step-4');
+            const step5 = document.getElementById('step-5');
+
+            if (selectedTechniques.size > 0) {
+                step3.classList.add('completed');
+                step3.classList.remove('active');
+                step4.classList.add('active');
+            }
+
+            if (analysisContainer.style.display === 'block') {
+                step4.classList.add('completed');
+                step4.classList.remove('active');
+                step5.classList.add('active');
+            }
+        }
+
+        // --- EXPORTACIÓN ---
+        function generateTextContent() {
+            let content = `SIMULADOR HUMANISTA UNPHU - REPORTE DE INTERVENCIÓN\n`;
+            content += `====================================================\n\n`;
+            content += `Especialistas: ${students.join(', ')}\n`;
+            content += `Fecha: ${displayDate.textContent}\n\n`;
+            content += `CASO SELECCIONADO: ${selectedCase.title}\n`;
+            content += `Paciente: ${selectedCase.patient} (${selectedCase.age} años)\n`;
+            content += `Contexto: ${selectedCase.description}\n\n`;
+            content += `PLAN DE INTERVENCIÓN:\n`;
+            selectedTechniques.forEach(id => {
+                const t = techniquesData.find(x => x.id === id);
+                content += `- ${t.name}: ${t.justification}\n`;
+            });
+            return content;
+        }
+
+        function downloadFile(content, fileName, contentType) {
+            const a = document.createElement("a");
+            const file = new Blob([content], { type: contentType });
+            a.href = URL.createObjectURL(file);
+            a.download = fileName;
+            a.click();
+        }
+
+        // --- EVENT LISTENERS ---
+        addStudentBtn.onclick = addStudent;
+        studentInput.onkeypress = (e) => { if (e.key === 'Enter') addStudent(); };
+        startBtn.onclick = startSimulator;
+        analyzeBtn.onclick = analyzeSelection;
+        document.getElementById('export-pdf').onclick = () => window.print();
+        document.getElementById('export-txt').onclick = () => downloadFile(generateTextContent(), 'simulacion.txt', 'text/plain');
+        document.getElementById('export-json').onclick = () => {
+            const data = { estudiantes: students, caso: selectedCase, tecnicas: Array.from(selectedTechniques) };
+            downloadFile(JSON.stringify(data, null, 2), 'simulacion.json', 'application/json');
+        };
+        document.getElementById('copy-clipboard').onclick = () => {
+            navigator.clipboard.writeText(generateTextContent()).then(() => alert('Copiado con éxito.'));
+        };
+        resetBtn.onclick = () => {
+            if (confirm('¿Reiniciar simulación?')) location.reload();
+        };
+
+    </script>
+</body>
+</html>
